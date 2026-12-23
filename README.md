@@ -1,12 +1,26 @@
 # Our Coffee — Sistem Operasional & Point of Sale Kafe Modern (100% Native Laravel Blade)
 
-> **Our-Coffee-Blade-FORKED** (fork dari [nocturnnnnn/Our-Coffee](https://github.com/nocturnnnnn/Our-Coffee)) — dikonversi 1:1 menjadi **100% Native Laravel Blade** (`return view(...)` + `.blade.php`) dengan **Alpine.js 3** dan **Tailwind CSS v4**, sepenuhnya bebas dari React, Vue, Inertia.js, maupun TypeScript.
+> Versi Blade ini dikembangkan dari [nocturnnnnn/Our-Coffee](https://github.com/nocturnnnnn/Our-Coffee) menggunakan Laravel Blade, Alpine.js 3, dan Tailwind CSS v4.
 
 **Our Coffee** adalah platform operasional kafe terpadu (_all-in-one cafe operations platform_) yang dirancang untuk menjembatani seluruh alur bisnis kedai kopi modern—mulai dari pemesanan mandiri oleh pelanggan melalui **Self-Ordering Kiosk**, pencatatan transaksi dan kasir melalui **POS Kasir**, visualisasi pesanan dapur secara real-time via **Kitchen Display System (KDS)**, monitor antrean publik (**Public Queue Display**), hingga manajemen inventaris, resep Bill of Materials (BOM), dan analisis bisnis di **Backoffice Admin**.
 
 Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Laravel 13**, **Native Laravel Blade**, **Alpine.js 3**, **Tailwind CSS v4**, dan basis data relasional **MariaDB / MySQL**.
 
 ---
+
+## Pembaruan kiosk di salinan lokal
+
+Fitur berikut sudah diuji di salinan kerja lokal. Commit publik `485f74f` di cabang `main` belum memuat perubahan ini. Jika Anda menggunakan versi tersebut, lewati konfigurasi Gemini.
+
+- **Katalog.** Sepuluh produk contoh dalam empat kategori memiliki foto ilustratif buatan AI di `public/images/menu/`. Kartu dan detail produk menggunakan bingkai 4:3. Foto yang diunggah untuk produk tetap diutamakan. Penyajian asli dapat berbeda dari ilustrasi.
+- **Pemesanan.** Kategori tampil di atas menu pada layar sempit dan di sebelah kiri pada layar lebar. Nama panggilan dapat diisi sebelum memilih tipe pesanan. Menutup pilihan pembayaran mengembalikan pelanggan ke keranjang.
+- **Asisten virtual.** Ketuk ikon cangkir di kanan bawah untuk bertanya tentang menu, harga, atau pilihan susu. Asisten memakai hingga enam pesan sebelumnya sebagai konteks. Saat sesi direset, percakapan di layar ikut dihapus. Asisten tidak membuat pesanan atau memanggil staf. Untuk memastikan bahan dan alergen, tanyakan langsung kepada staf di kasir.
+
+### Konfigurasi Gemini opsional untuk versi lokal
+
+Setelah menyiapkan `.env`, isi `GEMINI_API_KEY` di server. Jika perlu, atur `GEMINI_MODEL` ke model yang tersedia untuk akun Anda. Lihat `config/gemini.php` untuk nilai bawaan. Jalankan `php artisan config:clear` jika konfigurasi masih tersimpan di cache.
+
+Saat digunakan, asisten mengirim pertanyaan, riwayat percakapan terbatas, dan informasi menu ke layanan Gemini. Jangan memasukkan data pribadi atau informasi pembayaran. Jangan sertakan `.env`, kunci API, atau tautan pairing aktif dalam repositori. Tanpa kunci atau saat layanan gagal, kiosk mengarahkan pelanggan ke kasir. Pemesanan tetap dapat digunakan.
 
 ## Daftar Isi
 
@@ -29,7 +43,7 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Laravel 13**, **N
 
 ## Tangkapan Layar Antarmuka (Screenshots)
 
-Berikut adalah dokumentasi visual antarmuka pengguna (**User Interface**) sistem **Our Coffee**:
+Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, dan tata letak kiosk lokal sudah berubah.
 
 ### 1. Backoffice & Manajemen Operasional
 
@@ -67,8 +81,8 @@ Berikut adalah dokumentasi visual antarmuka pengguna (**User Interface**) sistem
 - **Alur Pemesanan 4 Layar Terpadu**:
     1. **Welcome Screen**: Layar pembuka ramah sentuhan.
     2. **Tipe Pesanan & Identitas**: Pemilihan _Dine-In_ atau _Takeaway_ + nama panggilan antrean (opsional).
-    3. **Menu, Modifier Sheet & Keranjang**: Eksplorasi kategori, kustomisasi modifier (suhu, level gula, jenis susu, ekstra topping), catatan item, keranjang drawer, dan modal pemilihan pembayaran (**QRIS Instant** dengan SVG QR deterministik 100% offline + hitung mundur kedaluwarsa & simulasi bayar demo lokal, atau **Bayar di Kasir**).
-    4. **Konfirmasi Antrean**: Menampilkan nomor antrean (`#A-001`) dengan auto-reset hitung mundur otomatis kembali ke layar pembuka.
+    3. **Menu dan keranjang.** Pilih produk, sesuaikan opsi, tambahkan catatan, lalu periksa jumlah dan harga. **Bayar di Kasir** meneruskan pesanan ke kasir. **QRIS Instant** menggunakan simulasi dan tidak memproses pembayaran bank.
+    4. **Konfirmasi Antrean**: Menampilkan nomor antrean (`A-001`) dengan auto-reset hitung mundur otomatis kembali ke layar pembuka.
 - **Keamanan & Ketahanan Kiosk**:
     - Target sentuh ramah jari (`min-h-12` / `min-h-14`).
     - _Idle Timeout Watchdog_: Otomatis mengulang sesi ke layar awal jika ditinggalkan (`kiosk_idle_timeout_seconds`), disertai peringatan hitung mundur (`kiosk_idle_warning_seconds`).
@@ -121,14 +135,14 @@ Berikut adalah dokumentasi visual antarmuka pengguna (**User Interface**) sistem
 ![Alur Pemesanan Kiosk](docs/screenshots/05-kiosk-menu.png)
 
 1. **Mulai Pemesanan**: Pelanggan mengetuk tombol **"Mulai Pesan"** pada layar pembuka.
-2. **Pilih Tipe Pesanan**: Pilih **Dine-In** atau **Takeaway**, lalu isi nama panggilan untuk antrean (opsional).
+2. **Pilih tipe pesanan.** Isi nama panggilan untuk antrean jika diinginkan, lalu pilih **Dine-In** atau **Takeaway**.
 3. **Pilih Menu & Kustomisasi**:
     - Ketuk menu yang diinginkan untuk membuka lembar modifier (gula, es, susu, topping, catatan, jumlah).
     - Ketuk **Tambah** untuk memasukkan item ke keranjang.
 4. **Checkout & Pembayaran**:
     - Ketuk tombol **Keranjang** di kanan atas, lalu pilih **Lanjut Pembayaran**.
-    - Pilih **QRIS Instant** (scan QR / klik _Simulasi Bayar Lunas (Demo)_ di environment lokal) atau **Bayar di Kasir**.
-5. **Ambil Nomor Antrean**: Layar konfirmasi menampilkan nomor antrean (`#A-001`) dan otomatis mereset ke layar awal setelah hitung mundur selesai.
+    - Pilih **Bayar di Kasir** atau coba **QRIS Instant** dengan tombol **Simulasi Bayar Lunas (Demo)** di lingkungan nonproduksi.
+5. **Ambil Nomor Antrean**: Layar konfirmasi menampilkan nomor antrean (`A-001`) dan otomatis mereset ke layar awal setelah hitung mundur selesai.
 
 ---
 
@@ -186,7 +200,7 @@ Berikut adalah dokumentasi visual antarmuka pengguna (**User Interface**) sistem
 ## Teknologi & Standar Desain
 
 - **Backend**: PHP 8.3+, Laravel 13, Laravel Fortify (Autentikasi Aman), View Sharing Middleware (`ShareViewData`).
-- **Frontend**: **100% Native Laravel Blade** (`.blade.php` + Anonymous Blade Components), **Alpine.js 3** (`resources/js/app.js`), **Tailwind CSS v4** (Oxide engine), 66 **Inline SVG Lucide Icons** ([icon.blade.php](file:///home/nocturn/Projects/Personal/Our-Coffee/resources/views/components/icon.blade.php)), serta generator QR SVG offline deterministik.
+- **Frontend** menggunakan Laravel Blade, Alpine.js 3, Tailwind CSS v4, dan [komponen ikon SVG](resources/views/components/icon.blade.php).
 - **Basis Data**: MariaDB / MySQL dengan engine InnoDB (`oc_db` operasional dan `oc_db_testing` pengujian).
 - **Tooling & Linter**: Laravel Pint (PSR-12), Larastan / PHPStan (Level 7 Strict), Pest PHP v5, Vite Plus (`vp build`, `vp check`).
 - **Palet Warna & Identitas Desain**:
@@ -257,7 +271,9 @@ Struktur basis data terdiri atas **18 tabel domain** yang mencakup: `users`, `ki
 4. **Migrasi & Seeding Data Awal**:
 
     ```bash
-    php artisan migrate:fresh --seed
+    # Hanya untuk database demo baru dan kosong
+    php artisan migrate --seed
+    php artisan storage:link
     ```
 
 5. **Build Aset Frontend (Tailwind CSS v4 + Alpine.js)**:
@@ -283,27 +299,23 @@ Struktur basis data terdiri atas **18 tabel domain** yang mencakup: `users`, `ki
 
 ## Akun Bawaan & Pengujian Kiosk
 
-Setelah menjalankan database seeder, akun berikut siap digunakan untuk pengujian:
+Gunakan data contoh hanya pada instalasi demo terpisah. Akun admin, kasir, dan barista beserta pengaturan awal perangkat tersedia di [StaffSeeder](database/seeders/StaffSeeder.php). Ganti kata sandi dan PIN bawaan serta rotasi token perangkat sebelum membuka akses kepada pengguna lain.
 
-| Peran             | Alamat Email             | Kata Sandi (_Password_) | PIN Otorisasi Supervisor |
-| :---------------- | :----------------------- | :---------------------- | :----------------------- |
-| **Admin / Owner** | `admin@ourcoffee.test`   | `password`              | `123456`                 |
-| **Kasir**         | `kasir@ourcoffee.test`   | `password`              | —                        |
-| **Barista**       | `barista@ourcoffee.test` | `password`              | —                        |
-
-- **Tautan Pairing Tablet Kiosk Default**:  
-  `http://localhost:8000/kiosk/pair/our-coffee-kiosk-lobby-1-token`
-- **Layar Antrean Publik**:  
-  `http://localhost:8000/display/queue`
+1. Masuk sebagai admin dan buka **Pengaturan** di `/admin/settings`.
+2. Pilih perangkat kiosk aktif dan buka tautan pairing di peramban pelanggan. Gunakan peramban terpisah karena pairing mengakhiri sesi staf di peramban tersebut.
+3. Buka `/kiosk` pada host yang sama. Jika muncul HTTP 403, periksa status perangkat dan ulangi pairing. Gunakan `localhost` atau `127.0.0.1` secara konsisten agar cookie perangkat tersedia.
+4. Untuk melihat antrean publik, buka [layar antrean lokal](http://localhost:8000/display/queue).
 
 ---
 
 ## Uji Kualitas & Otomatisasi Tes
 
-Untuk memastikan integritas sistem, tipe statis PHP, format kode, dan pengujian fitur berjalan baik, gunakan perintah berikut:
+Pastikan `phpunit.xml` memakai database pengujian terpisah (`oc_db_testing`). Pengujian dapat menghapus dan membuat ulang tabel. Jangan gunakan database operasional.
+
+Pada pemeriksaan lokal, 75 pengujian Pest lulus dengan 478 asersi. Tes otomatis memakai respons Gemini simulasi. Uji langsung terpisah memeriksa harga Salted Caramel Latte, pertanyaan lanjutan tentang susu, dan penghapusan percakapan setelah sesi berakhir. Hasil ini berlaku untuk salinan lokal.
 
 ```bash
-# 1. Menjalankan seluruh pengujian backend (Pint PSR-12, PHPStan Level 7, dan Pest 72 Tests)
+# 1. Menjalankan seluruh pengujian backend (Pint PSR-12, PHPStan Level 7, dan Pest)
 composer test
 
 # 2. Memeriksa format frontend/kode (Vite Plus check) dan build aset
