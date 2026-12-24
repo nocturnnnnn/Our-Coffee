@@ -4,6 +4,8 @@
 
 Ikuti pesanan Salted Caramel Mocha dari kiosk ke kasir dan dapur, lalu lihat perubahan stok dan laporan penjualan. Video berdurasi 60 detik ini menggunakan data simulasi.
 
+> GitHub memutar video tanpa suara secara bawaan. Klik ikon pengeras suara di pemutar untuk mendengar musik dan efek suara.
+
 https://github.com/user-attachments/assets/99fca7c5-6f69-48c2-8383-52a63ff126af
 
 **Our Coffee** adalah platform operasional kafe terpadu (_all-in-one cafe operations platform_) yang dirancang untuk menjembatani seluruh alur bisnis kedai kopi modern—mulai dari pemesanan mandiri oleh pelanggan melalui **Self-Ordering Kiosk**, pencatatan transaksi dan kasir melalui **POS Kasir**, visualisasi pesanan dapur secara real-time via **Kitchen Display System (KDS)**, monitor antrean publik (**Public Queue Display**), hingga manajemen inventaris, resep Bill of Materials (BOM), dan analisis bisnis di **Backoffice Admin**.
@@ -47,7 +49,7 @@ Saat digunakan, asisten mengirim pertanyaan, riwayat percakapan terbatas, dan in
 
 ## Tangkapan Layar Antarmuka (Screenshots)
 
-Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, dan tata letak kiosk sudah berubah.
+Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat detailnya dalam ukuran penuh.
 
 ### 1. Backoffice & Manajemen Operasional
 
@@ -136,7 +138,7 @@ Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, da
 
 ### 1. Alur Self-Ordering Kiosk (Pelanggan)
 
-![Alur Pemesanan Kiosk](docs/screenshots/05-kiosk-menu.png)
+![Pilihan suhu dan tambahan untuk Salted Caramel Mocha](docs/screenshots/09-kiosk-detail.png)
 
 1. **Mulai Pemesanan**: Pelanggan mengetuk tombol **"Mulai Pesan"** pada layar pembuka.
 2. **Pilih tipe pesanan.** Isi nama panggilan untuk antrean jika diinginkan, lalu pilih **Dine-In** atau **Takeaway**.
@@ -152,7 +154,7 @@ Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, da
 
 ### 2. Alur POS Kasir & Manajemen Shift (Kasir)
 
-![Alur POS Kasir](docs/screenshots/06-pos-kasir.png)
+![Antrean pembayaran pesanan kiosk di kasir](docs/screenshots/10-pos-queue.png)
 
 1. **Membuka Shift Kasir**: Buka **Shift Kasir** (`/pos/shift`), masukkan nominal **Modal Awal Tunai**, lalu klik **Buka Shift Kasir**.
 2. **Melayani Antrean Kiosk**: Buka tab **Antrean Bayar Kiosk** di `/pos`, klik **Terima Pembayaran** pada tiket pelanggan, pilih metode (**Tunai**, **Kartu EDC**, atau **QRIS Statis**), lalu selesaikan pembayaran hingga modal struk tampil.
@@ -164,6 +166,8 @@ Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, da
 
 ### 3. Alur Kitchen Display System (Barista)
 
+![Tiket masuk, sedang disiapkan, dan siap diambil di dapur](docs/screenshots/07-kitchen.png)
+
 1. Buka `/kds` pada tablet atau monitor meja barista.
 2. Tiket berstatus **Paid** otomatis masuk ke kolom **Antre / Pesanan Masuk** disertai lonceng audio.
 3. Ketuk **Mulai Buat** $\to$ tiket pindah ke kolom **Sedang Dibuat**.
@@ -174,6 +178,8 @@ Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, da
 
 ### 4. Alur Layar Antrean Publik (Pelanggan / Ruang Tunggu)
 
+![Layar antrean pelanggan dengan nomor pesanan yang siap diambil](docs/screenshots/08-queue.png)
+
 1. Buka URL `/display/queue` pada TV atau monitor area pengambilan pesanan.
 2. Layar membagi antrean ke kolom **Sedang Disiapkan** dan **Siap Diambil** secara real-time tanpa perlu login ataupun interaksi manual.
 
@@ -181,7 +187,7 @@ Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, da
 
 ### 5. Alur Backoffice & Manajemen Kafe (Owner / Admin)
 
-![Dashboard Admin](docs/screenshots/02-dashboard-admin.png)
+![Tren omzet dan kontribusi kanal selama 30 hari](docs/screenshots/11-dashboard-month.png)
 
 1. **Dashboard (`/admin/dashboard`)**: Pantau omzet harian, AOV, tren pendapatan 7/30 hari, rasio Kiosk vs POS, heatmap jam sibuk, 5 menu teratas, dan bahan stok menipis.
 2. **Menu, BOM & Inventaris (`/admin/menus`, `/admin/inventory`)**: Atur komposisi bahan baku per porsi agar HPP (COGS) dan pemotongan stok berjalan otomatis saat transaksi lunas.
