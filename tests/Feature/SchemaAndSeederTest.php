@@ -12,6 +12,7 @@ use App\Models\MenuItem;
 use App\Models\ModifierGroup;
 use App\Models\StockMovement;
 use App\Models\User;
+use Database\Seeders\CafeMenuSeeder;
 use Database\Seeders\DatabaseSeeder;
 
 test('database seeder populates complete core domain data and relationships', function () {
@@ -36,7 +37,7 @@ test('database seeder populates complete core domain data and relationships', fu
         ->and(StockMovement::query()->count())->toBe(12)
         ->and(Category::query()->count())->toBe(4)
         ->and(ModifierGroup::query()->count())->toBe(4)
-        ->and(MenuItem::query()->count())->toBe(10);
+        ->and(MenuItem::query()->count())->toBe(14);
 
     $kopiSusu = MenuItem::query()
         ->with(['category', 'modifierGroups.options', 'recipeItems.ingredient.defaultDistributor'])
@@ -65,4 +66,19 @@ test('menu photos use seeded slugs and respect uploaded or public images', funct
 
     $item->image_path = '/images/menu/menu-1.jpg';
     expect($item->imageUrl())->toBe(asset('images/menu/menu-1.jpg'));
+});
+
+test('extra cafe recipes and photos are present and reruns preserve edits', function () {
+    $this->seed(DatabaseSeeder::class);
+    $mocha = MenuItem::query()->where('slug', 'salted-caramel-mocha')->firstOrFail();
+    $mocha->update(['price' => 41000]);
+    $this->seed(CafeMenuSeeder::class);
+    expect($mocha->refresh()->price)->toBe(41000)
+        ->and(MenuItem::query()->count())->toBe(14);
+
+    foreach (['salted-caramel-mocha' => 5, 'espresso-macchiato' => 3, 'vanilla-oat-matcha' => 4, 'croissant-cokelat' => 3] as $slug => $count) {
+        $item = MenuItem::query()->where('slug', $slug)->firstOrFail();
+        expect($item->recipeItems)->toHaveCount($count)
+            ->and($item->imageUrl())->toContain('/images/menu/');
+    }
 });

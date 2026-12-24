@@ -22,6 +22,7 @@
                 <button
                     type="button"
                     @click="switchDays(7)"
+                    :aria-pressed="days === 7"
                     :class="days === 7 ? 'bg-amber-500 text-espresso font-bold shadow-xs' : 'text-muted-foreground hover:text-foreground'"
                     class="rounded-lg px-3.5 py-1.5 text-xs transition"
                 >
@@ -30,6 +31,7 @@
                 <button
                     type="button"
                     @click="switchDays(30)"
+                    :aria-pressed="days === 30"
                     :class="days === 30 ? 'bg-amber-500 text-espresso font-bold shadow-xs' : 'text-muted-foreground hover:text-foreground'"
                     class="rounded-lg px-3.5 py-1.5 text-xs transition"
                 >
@@ -39,7 +41,7 @@
         </div>
 
         {{-- 4 KPI Cards --}}
-        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div class="dashboard-kpis grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border border-border bg-card p-5">
                 <div class="flex items-center justify-between text-xs text-muted-foreground">
                     <span>Omzet Hari Ini</span>
@@ -84,17 +86,25 @@
             <div class="rounded-2xl border border-border bg-card p-5 lg:col-span-2">
                 <h2 class="text-sm font-bold" x-text="`Tren Omzet (${days} Hari Terakhir)`"></h2>
 
-                <div class="mt-5 flex h-52 items-end gap-2">
-                    <template x-for="point in revenueTrend" :key="point.date">
-                        <div class="group flex flex-1 flex-col items-center gap-2 h-full justify-end">
-                            <div
-                                class="w-full rounded-t-lg bg-crema transition-all group-hover:bg-amber-500"
-                                :style="`height: ${Math.max(4, Math.round((Number(point.revenue || 0) / maxTrendRevenue) * 100))}%`"
-                                :title="`${point.label}: ${window.ocFormatRupiah(point.revenue)} (${point.orders} order)`"
-                            ></div>
-                            <span class="text-[10px] text-muted-foreground font-money" x-text="point.label"></span>
-                        </div>
-                    </template>
+                <div class="mt-5">
+                    <div class="flex h-52 items-end" :class="days === 30 ? 'gap-0.5 sm:gap-1' : 'gap-1 sm:gap-2'">
+                        <template x-for="(point, index) in revenueTrend" :key="`${days}-${point.date}`">
+                            <div class="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2">
+                                <div
+                                    class="trend-bar min-h-1 w-full rounded-t-lg bg-crema group-hover:bg-amber-500"
+                                    :style="`--step: ${index}; height: ${Math.max(4, Math.round((Number(point.revenue || 0) / maxTrendRevenue) * 100))}%`"
+                                    :title="`${point.label}: ${window.ocFormatRupiah(point.revenue)} (${point.orders} order)`"
+                                ></div>
+                                <span class="font-money text-[10px] text-muted-foreground"
+                                    :class="{
+                                        'invisible': days === 30 && index % 5 !== 0 && index !== 29,
+                                        'self-start': index === 0,
+                                        'self-end': index === revenueTrend.length - 1
+                                    }"
+                                    x-text="point.label"></span>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </div>
 
@@ -119,6 +129,9 @@
                             fill="transparent"
                             stroke="#b45309"
                             stroke-width="18"
+                            x-ref="channelArc"
+                            class="channel-arc"
+                            :style="{ '--circumference': donutCircumference }"
                             :stroke-dasharray="donutCircumference"
                             :stroke-dashoffset="kioskDashOffset"
                             stroke-linecap="butt"
@@ -149,9 +162,10 @@
         <div class="rounded-2xl border border-border bg-card p-5">
             <h2 class="text-sm font-bold">Heatmap Jam Sibuk (Peak Hours)</h2>
             <div class="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-12">
-                <template x-for="slot in peakHours" :key="slot.hour">
+                <template x-for="(slot, index) in peakHours" :key="`${days}-${slot.hour}`">
                     <div
-                        class="rounded-xl border border-border p-2.5 text-center transition"
+                        class="heat-cell rounded-xl border border-border p-2.5 text-center transition"
+                        :style="{ '--step': index }"
                         :class="slot.orders === 0
                             ? 'bg-muted/30 text-muted-foreground'
                             : (slot.orders >= maxPeakOrders * 0.7

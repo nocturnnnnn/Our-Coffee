@@ -8,7 +8,7 @@
 
     <div x-data="kdsApp('kds-initial-data')" class="flex min-h-screen flex-col bg-background text-foreground">
         {{-- Top Bar --}}
-        <header class="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card px-5 py-3.5">
+        <header class="kitchen-header flex flex-wrap items-center justify-between gap-4 border-b border-border bg-card px-5 py-3.5">
             <div class="flex items-center gap-3">
                 <a href="{{ route('dashboard') }}" class="flex size-10 items-center justify-center rounded-xl bg-crema text-white">
                     <x-icon name="chef-hat" class="size-5" />
@@ -52,7 +52,7 @@
         </header>
 
         {{-- 3-Column Kitchen Board --}}
-        <main class="grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-3 lg:p-6">
+        <main x-ref="board" class="kitchen-board grid flex-1 grid-cols-1 gap-4 p-4 lg:grid-cols-3 lg:p-6">
             {{-- Column 1: Antre / Masuk --}}
             <section class="flex flex-col rounded-2xl border border-border bg-card/50 p-4">
                 <div class="mb-3 flex items-center justify-between">
@@ -66,7 +66,7 @@
                     </template>
 
                     <template x-for="ticket in paidTickets" :key="ticket.id">
-                        <article
+                        <article :data-ticket-id="ticket.id"
                             class="rounded-2xl border bg-card p-4 shadow-sm"
                             :class="elapsedMinutes(ticket) >= 8 ? 'border-red-500/60 ring-1 ring-red-500/30' : 'border-border'"
                         >
@@ -125,7 +125,7 @@
                     </template>
 
                     <template x-for="ticket in preparingTickets" :key="ticket.id">
-                        <article class="rounded-2xl border border-sky-500/35 bg-card p-4 shadow-sm">
+                        <article :data-ticket-id="ticket.id" class="rounded-2xl border border-sky-500/35 bg-card p-4 shadow-sm">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
@@ -188,7 +188,7 @@
                     </template>
 
                     <template x-for="ticket in readyTickets" :key="ticket.id">
-                        <article class="rounded-2xl border border-emerald-500/40 bg-card p-4 shadow-sm">
+                        <article :data-ticket-id="ticket.id" class="rounded-2xl border border-emerald-500/40 bg-card p-4 shadow-sm">
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">

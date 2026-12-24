@@ -31,7 +31,7 @@
 @endphp
 
 <x-layouts.base :title="$title">
-    <div x-data="{ mobileOpen: false }" class="flex min-h-screen bg-background text-foreground">
+    <div x-data="{ mobileOpen: false }" class="staff-shell flex min-h-screen bg-background text-foreground">
         {{-- Mobile backdrop --}}
         <div
             x-show="mobileOpen"
@@ -73,6 +73,7 @@
                     @endphp
                     <a
                         href="{{ route($item['route']) }}"
+                        @if ($isActive) aria-current="page" @endif
                         @class([
                             'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
                             'bg-sidebar-primary text-sidebar-primary-foreground shadow-sm' => $isActive,

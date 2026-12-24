@@ -24,7 +24,7 @@
 
     <div
         x-data="kioskApp('kiosk-initial-data')"
-        class="relative flex min-h-screen flex-col bg-background text-foreground select-none"
+        class="kiosk-shell relative flex min-h-screen flex-col bg-background text-foreground select-none"
     >
         {{-- 1. WELCOME SCREEN --}}
         <template x-if="screen === 'welcome'">
@@ -41,7 +41,7 @@
                     <span>Self-Ordering Kiosk</span>
                 </div>
 
-                <div class="flex max-w-md flex-col items-center text-center">
+                <div class="kiosk-intro flex max-w-md flex-col items-center text-center">
                     <div class="mb-5 flex size-20 items-center justify-center rounded-2xl bg-crema text-white shadow-xl">
                         <x-icon name="coffee" class="size-10" />
                     </div>
@@ -67,7 +67,7 @@
         {{-- 2. ORDER TYPE SCREEN --}}
         <template x-if="screen === 'order_type'">
             <div class="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-                <div class="w-full max-w-2xl text-center">
+                <div class="kiosk-intro w-full max-w-2xl text-center">
                     <h2 class="text-3xl font-extrabold tracking-tight">Mau nikmati di mana?</h2>
                     <p class="mt-2 text-sm text-muted-foreground">Masukkan nama jika ingin dipanggil, lalu pilih tipe pesanan.</p>
 
@@ -85,7 +85,7 @@
                         />
                     </div>
 
-                    <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+                    <div class="kiosk-types mt-6 grid grid-cols-2 gap-3 sm:gap-4">
                         <button
                             type="button"
                             @click="chooseOrderType('dine_in')"
@@ -185,12 +185,13 @@
                             <div class="mx-auto max-w-6xl">
                                 <h2 class="mb-4 text-xl font-bold" x-text="activeCategory.name"></h2>
                                 <div class="grid grid-cols-1 gap-4 min-[540px]:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-                                    <template x-for="item in activeCategory.items" :key="item.id">
+                                    <template x-for="(item, index) in activeCategory.items" :key="item.id">
                                         <button
                                             type="button"
                                             @click="openItemSheet(item)"
+                                            :style="{ '--step': index }"
                                             :disabled="!item.is_available"
-                                            class="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition hover:border-amber-500/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
+                                            class="kiosk-product group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card text-left transition hover:border-amber-500/50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-55"
                                         >
                                             <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-muted">
                                                 <img
@@ -236,7 +237,7 @@
         {{-- 4. CONFIRMATION SCREEN --}}
         <template x-if="screen === 'confirmation'">
             <div class="flex min-h-dvh flex-col items-center justify-center px-4 py-12 text-center">
-                <div class="w-full max-w-md rounded-3xl border border-border bg-card p-8 shadow-2xl">
+                <div class="kiosk-panel w-full max-w-md rounded-3xl border border-border bg-card p-8 shadow-2xl">
                     <div class="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-500">
                         <x-icon name="check-circle-2" class="size-10" />
                     </div>
@@ -272,7 +273,7 @@
             x-cloak
             class="fixed inset-0 z-40 flex justify-end bg-black/70 backdrop-blur-xs"
         >
-            <div class="flex h-full w-full max-w-md flex-col border-l border-border bg-card shadow-2xl">
+            <div class="kiosk-drawer flex h-full w-full max-w-md flex-col border-l border-border bg-card shadow-2xl">
                 <div class="flex items-center justify-between border-b border-border p-5">
                     <div>
                         <h3 class="text-lg font-bold">Keranjang Pesanan</h3>
@@ -343,7 +344,7 @@
             x-cloak
             class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
         >
-            <div class="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-border bg-card p-5 shadow-2xl">
+            <div class="kiosk-panel max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-3xl border border-border bg-card p-5 shadow-2xl">
                 <template x-if="paymentMode === 'select'">
                     <div>
                         <div class="flex items-center justify-between">

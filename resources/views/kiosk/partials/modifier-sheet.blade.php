@@ -5,7 +5,7 @@
 >
     <div
         @click.outside="modifierItem = null"
-        class="flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-border bg-card text-card-foreground shadow-2xl sm:rounded-3xl"
+        class="kiosk-panel flex max-h-[94dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-border bg-card text-card-foreground shadow-2xl sm:rounded-3xl"
     >
         <div class="flex items-start justify-between shrink-0 gap-2 border-b border-border p-3 sm:p-5">
             <div class="flex items-center gap-3.5">

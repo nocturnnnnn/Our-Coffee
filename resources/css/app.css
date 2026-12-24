@@ -182,3 +182,170 @@
         border: none !important;
     }
 }
+
+/* Staff navigation and dashboard motion. Keep fixed dialogs outside animated panels. */
+@keyframes oc-arrive {
+    from {
+        opacity: 0;
+        translate: 0 10px;
+    }
+}
+
+@keyframes staff-select {
+    from {
+        opacity: 0.45;
+        translate: -5px 0;
+    }
+}
+
+@keyframes trend-rise {
+    from {
+        scale: 1 0;
+    }
+}
+
+@keyframes channel-draw {
+    from {
+        stroke-dashoffset: var(--circumference);
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .staff-shell,
+    .kiosk-shell,
+    .kitchen-board {
+        --oc-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .staff-shell nav > a {
+        transition:
+            background-color 180ms,
+            color 180ms,
+            translate 180ms var(--oc-ease);
+    }
+
+    .staff-shell nav > a[aria-current='page'] {
+        animation: staff-select 280ms var(--oc-ease);
+    }
+
+    .staff-shell nav > a:is(:hover, :focus-visible) {
+        translate: 3px 0;
+    }
+
+    .staff-shell :is(nav > a, main button):active:not(:disabled) {
+        scale: 0.97;
+    }
+
+    .staff-shell main > div > :not(.fixed, template, script, .dashboard-kpis),
+    .kitchen-board > section,
+    .kitchen-board article {
+        animation: oc-arrive 340ms var(--oc-ease) backwards;
+    }
+
+    .staff-shell main > div > :nth-child(n + 2):not(.fixed) {
+        animation-delay: 65ms;
+    }
+
+    .staff-shell :is(tbody > tr, .dashboard-kpis > *, .heat-cell) {
+        animation: oc-arrive 350ms var(--oc-ease) backwards;
+        animation-delay: calc(100ms + min(var(--step, 0), 24) * 12ms);
+    }
+
+    .staff-shell :is(tbody > tr, .dashboard-kpis > *):nth-child(2) {
+        --step: 4;
+    }
+
+    .staff-shell :is(tbody > tr, .dashboard-kpis > *):nth-child(3) {
+        --step: 8;
+    }
+
+    .staff-shell :is(tbody > tr, .dashboard-kpis > *):nth-child(n + 4) {
+        --step: 12;
+    }
+
+    .trend-bar {
+        transform-origin: bottom;
+        animation: trend-rise 520ms var(--oc-ease)
+            calc(140ms + var(--step) * 12ms) backwards;
+        transition:
+            height 420ms var(--oc-ease),
+            background-color 150ms;
+    }
+
+    .channel-arc {
+        animation: channel-draw 750ms var(--oc-ease) 150ms backwards;
+        transition: stroke-dashoffset 500ms var(--oc-ease);
+    }
+}
+
+@keyframes kiosk-slide {
+    from {
+        opacity: 0;
+        translate: 36px 0;
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .kiosk-shell
+        :is(.kiosk-intro > *, .kiosk-panel, header, aside, .kiosk-product) {
+        animation: oc-arrive 360ms var(--oc-ease) backwards;
+        animation-delay: calc(min(var(--step, 0), 5) * 55ms);
+    }
+
+    .kiosk-intro > :nth-child(2) {
+        --step: 1;
+    }
+    .kiosk-intro > :nth-child(3) {
+        --step: 2;
+    }
+    .kiosk-intro > :nth-child(n + 4) {
+        --step: 3;
+    }
+    .kiosk-drawer {
+        animation: kiosk-slide 300ms var(--oc-ease) backwards;
+    }
+
+    .kiosk-shell :is(aside button, .kiosk-types button, .kiosk-product) {
+        transition:
+            translate 180ms var(--oc-ease),
+            background-color 180ms,
+            color 180ms,
+            border-color 180ms,
+            scale 150ms;
+    }
+
+    .kiosk-shell aside button[aria-pressed='true'] svg {
+        animation: staff-select 280ms var(--oc-ease);
+    }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .kiosk-shell :is(.kiosk-product, .kiosk-types button):enabled:hover {
+        translate: 0 -3px;
+    }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+    .kitchen-header {
+        animation: oc-arrive 280ms ease-out backwards;
+    }
+    .kitchen-board > section:nth-of-type(2) {
+        animation-delay: 65ms;
+    }
+    .kitchen-board > section:nth-of-type(3) {
+        animation-delay: 130ms;
+    }
+    .kitchen-board article {
+        position: relative;
+    }
+    .kitchen-board button,
+    .kitchen-header button {
+        transition:
+            scale 150ms ease-out,
+            background-color 180ms;
+    }
+    .kitchen-board button:active:enabled,
+    .kitchen-header button:active:enabled {
+        scale: 0.96;
+    }
+}

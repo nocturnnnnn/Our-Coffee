@@ -84,6 +84,10 @@ class MenuItem extends Model
             'signature-dark-chocolate' => 8,
             'butter-croissant' => 9,
             'pain-au-chocolat' => 10,
+            'salted-caramel-mocha' => 11,
+            'espresso-macchiato' => 12,
+            'vanilla-oat-matcha' => 13,
+            'croissant-cokelat' => 14,
             default => null,
         };
 

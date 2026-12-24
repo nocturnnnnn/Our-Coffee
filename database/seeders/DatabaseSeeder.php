@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             StaffSeeder::class,
             AppSettingSeeder::class,
             CatalogAndInventorySeeder::class,
+            CafeMenuSeeder::class,
         ]);
     }
 }

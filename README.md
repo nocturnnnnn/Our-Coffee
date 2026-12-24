@@ -12,7 +12,7 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Laravel 13**, **N
 
 Katalog dan pemesanan dapat digunakan tanpa Gemini. Untuk mengaktifkan tanya jawab tentang menu, ikuti panduan konfigurasi di bawah.
 
-- **Katalog.** Sepuluh produk contoh dalam empat kategori memiliki foto ilustratif buatan AI di `public/images/menu/`. Kartu dan detail produk menggunakan bingkai 4:3. Foto yang diunggah untuk produk tetap diutamakan. Penyajian asli dapat berbeda dari ilustrasi.
+- **Katalog.** Empat belas produk contoh dalam empat kategori memiliki foto ilustratif buatan AI di `public/images/menu/`. Kartu dan detail produk menggunakan bingkai 4:3. Foto yang diunggah untuk produk tetap diutamakan. Penyajian asli dapat berbeda dari ilustrasi.
 - **Pemesanan.** Kategori tampil di atas menu pada layar sempit dan di sebelah kiri pada layar lebar. Nama panggilan dapat diisi sebelum memilih tipe pesanan. Menutup pilihan pembayaran mengembalikan pelanggan ke keranjang.
 - **Asisten virtual.** Ketuk ikon cangkir di kanan bawah untuk bertanya tentang menu, harga, atau pilihan susu. Asisten memakai hingga enam pesan sebelumnya sebagai konteks. Saat sesi direset, percakapan di layar ikut dihapus. Asisten tidak membuat pesanan atau memanggil staf. Untuk memastikan bahan dan alergen, tanyakan langsung kepada staf di kasir.
 

@@ -1224,6 +1224,7 @@ Alpine.data('kdsApp', (configId) => ({
     nowMs: Date.now(),
     soundEnabled: true,
     busyOrderId: null,
+    syncVersion: 0,
     clockTimer: null,
     pollCleanup: null,
 
@@ -1245,10 +1246,50 @@ Alpine.data('kdsApp', (configId) => ({
         if (this.pollCleanup) this.pollCleanup();
     },
 
+    // Match cards by order ID even when Alpine rebuilds them in a different column.
+    updateBoard(next) {
+        const board = this.$refs.board;
+        if (
+            !board ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            this.tickets = next;
+            return;
+        }
+        const cards = () => [...board.querySelectorAll('[data-ticket-id]')];
+        const previous = new Map(
+            cards().map((card) => [
+                card.dataset.ticketId,
+                card.getBoundingClientRect(),
+            ]),
+        );
+        this.tickets = next;
+        this.$nextTick(() => {
+            for (const card of cards()) {
+                const old = previous.get(card.dataset.ticketId);
+                if (!old) continue;
+                const rect = card.getBoundingClientRect();
+                const x = old.left - rect.left;
+                const y = old.top - rect.top;
+                if (Math.abs(x) + Math.abs(y) < 2) continue;
+                card.animate(
+                    [
+                        { translate: `${x}px ${y}px`, opacity: 0.8, zIndex: 2 },
+                        { translate: '0 0', opacity: 1, zIndex: 2 },
+                    ],
+                    { duration: 430, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+                );
+            }
+        });
+    },
+
     async fetchTickets() {
+        if (this.busyOrderId !== null) return;
+        const version = ++this.syncVersion;
         try {
             const oldIds = new Set(this.tickets.map((t) => t.id));
             const res = await window.ocJsonRequest('/kds/tickets');
+            if (version !== this.syncVersion) return;
             if (res.serverTime) {
                 this.serverOffsetMs =
                     new Date(res.serverTime).getTime() - Date.now();
@@ -1260,7 +1301,15 @@ Alpine.data('kdsApp', (configId) => ({
             if (hasNew && this.soundEnabled) {
                 window.ocPlayChime(880);
             }
-            this.tickets = nextTickets;
+            const changed =
+                nextTickets.length !== this.tickets.length ||
+                nextTickets.some(
+                    (ticket, index) =>
+                        ticket.id !== this.tickets[index].id ||
+                        ticket.status !== this.tickets[index].status,
+                );
+            if (changed) this.updateBoard(nextTickets);
+            else this.tickets = nextTickets;
         } catch {
             // Retry next cycle
         }
@@ -1295,6 +1344,7 @@ Alpine.data('kdsApp', (configId) => ({
 
     async transition(ticket, nextStatus) {
         if (this.busyOrderId === ticket.id) return;
+        this.syncVersion++;
         this.busyOrderId = ticket.id;
         try {
             const res = await window.ocJsonRequest(
@@ -1305,10 +1355,15 @@ Alpine.data('kdsApp', (configId) => ({
                 },
             );
             if (nextStatus === 'completed') {
-                this.tickets = this.tickets.filter((t) => t.id !== ticket.id);
+                this.updateBoard(
+                    this.tickets.filter((t) => t.id !== ticket.id),
+                );
             } else if (res.ticket) {
-                const idx = this.tickets.findIndex((t) => t.id === ticket.id);
-                if (idx >= 0) this.tickets.splice(idx, 1, res.ticket);
+                this.updateBoard(
+                    this.tickets.map((t) =>
+                        t.id === ticket.id ? res.ticket : t,
+                    ),
+                );
             }
         } catch (err) {
             Alpine.store('toasts').add(
@@ -1403,7 +1458,9 @@ Alpine.data('adminDashboardApp', (configId) => ({
     init() {
         const data = window.ocReadJsonScript(configId, {});
         this.applyData(data);
-        this.pollCleanup = setupVisibilityPoll(() => this.refresh(), 30000);
+        this.pollCleanup = setupVisibilityPoll(() => {
+            if (!this.loading) this.refresh();
+        }, 30000);
     },
 
     destroy() {
@@ -1425,23 +1482,45 @@ Alpine.data('adminDashboardApp', (configId) => ({
             : [];
     },
 
+    requestId: 0,
+
     async switchDays(nextDays) {
-        this.days = nextDays;
-        await this.refresh();
+        await this.refresh(nextDays);
     },
 
-    async refresh() {
+    async refresh(range = this.days) {
+        const request = ++this.requestId;
         this.loading = true;
         try {
             const res = await window.ocJsonRequest(
-                `/admin/dashboard/metrics?days=${this.days}`,
+                `/admin/dashboard/metrics?days=${range}`,
             );
+            if (request !== this.requestId) return;
+            const changed = this.days !== Number(res.days);
             this.applyData(res);
+            if (changed) this.$nextTick(() => this.redrawChannel());
         } catch {
-            // Silent on poll error
+            // Keep the last successful range visible on network errors.
         } finally {
-            this.loading = false;
+            if (request === this.requestId) this.loading = false;
         }
+    },
+
+    redrawChannel() {
+        const arc = this.$refs.channelArc;
+        if (
+            !arc ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        )
+            return;
+        arc.getAnimations().forEach((animation) => animation.cancel());
+        arc.animate(
+            [
+                { strokeDashoffset: String(this.donutCircumference) },
+                { strokeDashoffset: String(this.kioskDashOffset) },
+            ],
+            { duration: 800, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+        );
     },
 
     get maxTrendRevenue() {
