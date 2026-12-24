@@ -55,26 +55,26 @@ Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat det
 
 |              Halaman Login Staf & Admin               |                    Dashboard Operasional Admin Real-Time                     |
 | :---------------------------------------------------: | :--------------------------------------------------------------------------: |
-|    ![Halaman Login](docs/screenshots/01-login.png)    |         ![Dashboard Admin](docs/screenshots/02-dashboard-admin.png)          |
+|    ![Halaman Login](docs/screenshots/01-login-1d414c885f.png)    |         ![Dashboard Admin](docs/screenshots/02-dashboard-admin-b605ec2458.png)          |
 | _Autentikasi aman staf dengan logo ikonik Our Coffee_ | _KPI Omzet, tren penjualan 7/30 hari, heatmap jam sibuk & margin laba kotor_ |
 
 ### 2. Self-Ordering Kiosk (Layar Pelanggan)
 
 |             Layar Awal (Idle / Welcome Screen)             |               Pemilihan Tipe Pesanan & Nama Pelanggan               |
 | :--------------------------------------------------------: | :-----------------------------------------------------------------: |
-| ![Layar Awal Kiosk](docs/screenshots/03-kiosk-welcome.png) | ![Pemilihan Tipe Pesanan](docs/screenshots/04-kiosk-order-type.png) |
+| ![Layar Awal Kiosk](docs/screenshots/03-kiosk-welcome-35773bd6f7.png) | ![Pemilihan Tipe Pesanan](docs/screenshots/04-kiosk-order-type-61e3ce6944.png) |
 |     _Layar sambutan mandiri ramah sentuhan pelanggan_      |   _Pemilihan Dine-In / Takeaway dan identitas panggilan antrean_    |
 
-|                     Katalog Menu Kiosk & Navigasi Kategori                      |
+|                     Katalog Kiosk · 14 Produk dalam 4 Kategori                      |
 | :-----------------------------------------------------------------------------: |
-|            ![Katalog Menu Kiosk](docs/screenshots/05-kiosk-menu.png)            |
-| _Tampilan menu visual dengan kategori rail, harga, deskripsi, dan badge produk_ |
+|            ![Katalog Menu Kiosk](docs/screenshots/05-kiosk-menu-0669c524fe.png)            |
+| _Empat pilihan Signature Coffee dengan foto, harga, dan deskripsi masing-masing_ |
 
 ### 3. POS Kasir (Point of Sale)
 
 |                            Antarmuka Kasir POS & Antrean Kiosk                            |
 | :---------------------------------------------------------------------------------------: |
-|                 ![Antarmuka POS Kasir](docs/screenshots/06-pos-kasir.png)                 |
+|                 ![Antarmuka POS Kasir](docs/screenshots/06-pos-kasir-2b88dd3b8c.png)                 |
 | _Kasir Walk-In, Antrean Bayar Kiosk, Riwayat Shift, faktur, diskon PIN, dan NumPad tunai_ |
 
 ---
@@ -138,7 +138,7 @@ Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat det
 
 ### 1. Alur Self-Ordering Kiosk (Pelanggan)
 
-![Pilihan suhu dan tambahan untuk Salted Caramel Mocha](docs/screenshots/09-kiosk-detail.png)
+![Pilihan suhu dan tambahan untuk Salted Caramel Mocha](docs/screenshots/09-kiosk-detail-f5005d9d90.png)
 
 1. **Mulai Pemesanan**: Pelanggan mengetuk tombol **"Mulai Pesan"** pada layar pembuka.
 2. **Pilih tipe pesanan.** Isi nama panggilan untuk antrean jika diinginkan, lalu pilih **Dine-In** atau **Takeaway**.
@@ -154,7 +154,7 @@ Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat det
 
 ### 2. Alur POS Kasir & Manajemen Shift (Kasir)
 
-![Antrean pembayaran pesanan kiosk di kasir](docs/screenshots/10-pos-queue.png)
+![Antrean pembayaran pesanan kiosk di kasir](docs/screenshots/10-pos-queue-4111f3f3d5.png)
 
 1. **Membuka Shift Kasir**: Buka **Shift Kasir** (`/pos/shift`), masukkan nominal **Modal Awal Tunai**, lalu klik **Buka Shift Kasir**.
 2. **Melayani Antrean Kiosk**: Buka tab **Antrean Bayar Kiosk** di `/pos`, klik **Terima Pembayaran** pada tiket pelanggan, pilih metode (**Tunai**, **Kartu EDC**, atau **QRIS Statis**), lalu selesaikan pembayaran hingga modal struk tampil.
@@ -166,7 +166,7 @@ Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat det
 
 ### 3. Alur Kitchen Display System (Barista)
 
-![Tiket masuk, sedang disiapkan, dan siap diambil di dapur](docs/screenshots/07-kitchen.png)
+![Tiket masuk, sedang disiapkan, dan siap diambil di dapur](docs/screenshots/07-kitchen-36609a5595.png)
 
 1. Buka `/kds` pada tablet atau monitor meja barista.
 2. Tiket berstatus **Paid** otomatis masuk ke kolom **Antre / Pesanan Masuk** disertai lonceng audio.
@@ -178,7 +178,7 @@ Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat det
 
 ### 4. Alur Layar Antrean Publik (Pelanggan / Ruang Tunggu)
 
-![Layar antrean pelanggan dengan nomor pesanan yang siap diambil](docs/screenshots/08-queue.png)
+![Layar antrean pelanggan dengan nomor pesanan yang siap diambil](docs/screenshots/08-queue-84555b4d97.png)
 
 1. Buka URL `/display/queue` pada TV atau monitor area pengambilan pesanan.
 2. Layar membagi antrean ke kolom **Sedang Disiapkan** dan **Siap Diambil** secara real-time tanpa perlu login ataupun interaksi manual.
@@ -187,7 +187,7 @@ Tangkapan layar berikut menggunakan data simulasi. Klik gambar untuk melihat det
 
 ### 5. Alur Backoffice & Manajemen Kafe (Owner / Admin)
 
-![Tren omzet dan kontribusi kanal selama 30 hari](docs/screenshots/11-dashboard-month.png)
+![Tren omzet dan kontribusi kanal selama 30 hari](docs/screenshots/11-dashboard-month-f2c3a249fc.png)
 
 1. **Dashboard (`/admin/dashboard`)**: Pantau omzet harian, AOV, tren pendapatan 7/30 hari, rasio Kiosk vs POS, heatmap jam sibuk, 5 menu teratas, dan bahan stok menipis.
 2. **Menu, BOM & Inventaris (`/admin/menus`, `/admin/inventory`)**: Atur komposisi bahan baku per porsi agar HPP (COGS) dan pemotongan stok berjalan otomatis saat transaksi lunas.
