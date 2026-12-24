@@ -1,6 +1,10 @@
 # Our Coffee — Sistem Operasional & Point of Sale Kafe Modern (100% Native Laravel Blade)
 
-> Versi Blade ini dikembangkan dari [nocturnnnnn/Our-Coffee](https://github.com/nocturnnnnn/Our-Coffee) menggunakan Laravel Blade, Alpine.js 3, dan Tailwind CSS v4.
+## Demo Our Coffee
+
+Ikuti pesanan Salted Caramel Mocha dari kiosk ke kasir dan dapur, lalu lihat perubahan stok dan laporan penjualan. Video berdurasi 60 detik ini menggunakan data simulasi.
+
+https://github.com/user-attachments/assets/99fca7c5-6f69-48c2-8383-52a63ff126af
 
 **Our Coffee** adalah platform operasional kafe terpadu (_all-in-one cafe operations platform_) yang dirancang untuk menjembatani seluruh alur bisnis kedai kopi modern—mulai dari pemesanan mandiri oleh pelanggan melalui **Self-Ordering Kiosk**, pencatatan transaksi dan kasir melalui **POS Kasir**, visualisasi pesanan dapur secara real-time via **Kitchen Display System (KDS)**, monitor antrean publik (**Public Queue Display**), hingga manajemen inventaris, resep Bill of Materials (BOM), dan analisis bisnis di **Backoffice Admin**.
 
@@ -245,8 +249,8 @@ Struktur basis data terdiri atas **18 tabel domain** yang mencakup: `users`, `ki
 1. **Clone Repositori & Pasang Dependensi**:
 
     ```bash
-    git clone https://github.com/nocturnnnnn/Our-Coffee-Blade-FORKED.git
-    cd Our-Coffee-Blade-FORKED
+    git clone https://github.com/nocturnnnnn/Our-Coffee.git
+    cd Our-Coffee
     composer install
     npm install
     ```
