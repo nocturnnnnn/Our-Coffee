@@ -187,3 +187,20 @@ test('order service handles kiosk creation, 409 stock conflict, QRIS charge, ato
         ->and($refundedPayment?->status)->toBe(PaymentStatus::Refunded)
         ->and(AuditLog::query()->where('action', 'order.void')->count())->toBe(1);
 });
+
+test('sample sales do not restart the daily kiosk queue', function () {
+    $menu = MenuItem::factory()->create(['category_id' => Category::factory()->create()->id]);
+    $data = [
+        'channel' => OrderChannel::Pos,
+        'order_type' => OrderType::Takeaway,
+        'items' => [['menu_item_id' => $menu->id, 'quantity' => 1]],
+    ];
+    $service = app(OrderService::class);
+    $first = $service->createOrder($data);
+    $sample = $first->replicate();
+    $sample->queue_number = 'D24-001';
+    $sample->order_number = 'DEMO24-001';
+    $sample->save();
+
+    expect($service->createOrder($data)->queue_number)->toBe('A-002');
+});

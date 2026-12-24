@@ -24,6 +24,7 @@ class QueueNumberGenerator
         return DB::transaction(function () use ($queueDate, $dateCompact): array {
             $latestOrder = Order::query()
                 ->whereDate('queue_date', $queueDate)
+                ->where('queue_number', 'like', 'A-%')
                 ->orderByDesc('id')
                 ->lockForUpdate()
                 ->first();
