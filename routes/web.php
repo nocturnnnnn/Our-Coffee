@@ -50,6 +50,7 @@ Route::middleware('kiosk.device')->prefix('kiosk')->name('kiosk.')->group(functi
     Route::post('orders/{order}/qris-regenerate', [KioskController::class, 'regenerateQris'])->name('qris.regenerate');
     Route::post('orders/{order}/qris-simulate-paid', [KioskController::class, 'simulateQrisPaid'])->name('qris.simulate-paid');
     Route::post('exit', [KioskController::class, 'verifyExitPin'])->middleware('throttle:15,1')->name('exit');
+    Route::post('chat', [KioskController::class, 'chatWithAi'])->name('chat');
 });
 
 Route::get('display/queue', [QueueDisplayController::class, 'index'])->name('display.queue');

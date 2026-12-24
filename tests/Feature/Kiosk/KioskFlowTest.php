@@ -18,6 +18,8 @@ use App\Models\ModifierOption;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
+use Gemini\Laravel\Facades\Gemini;
+use Gemini\Responses\GenerativeModel\GenerateContentResponse;
 
 test('kiosk device pairing sets device cookie, logs out staff session, and rejects invalid token', function () {
     $kasir = User::factory()->kasir()->create();
@@ -220,4 +222,39 @@ test('kiosk exit requires valid 6-digit admin pin and logs audit entry', functio
         ->assertJsonPath('redirect', route('login'));
 
     expect(AuditLog::query()->where('action', 'kiosk.exit')->where('authorized_by', $admin->id)->count())->toBe(1);
+});
+
+test('kiosk assistant offers staff help when unconfigured', function () {
+    config(['gemini.api_key' => null]);
+    $device = KioskDevice::factory()->create();
+
+    $this->withCredentials()
+        ->withUnencryptedCookie('kiosk_device_token', $device->device_token)
+        ->postJson(route('kiosk.chat'), ['message' => 'Halo'])
+        ->assertOk()
+        ->assertJsonPath('needs_human', true)
+        ->assertJsonPath('history', []);
+});
+
+test('kiosk assistant keeps recent conversation within the next request limit', function () {
+    config(['gemini.api_key' => 'test']);
+    $device = KioskDevice::factory()->create();
+    $history = array_merge(...array_fill(0, 5, [
+        ['role' => 'user', 'content' => 'Halo'],
+        ['role' => 'assistant', 'content' => 'Hai'],
+    ]));
+    $reply = str_repeat('a', 520);
+    Gemini::fake([
+        GenerateContentResponse::fake([
+            'candidates' => [['content' => ['parts' => [['text' => $reply]]]]],
+        ]),
+    ]);
+
+    $this->withCredentials()
+        ->withUnencryptedCookie('kiosk_device_token', $device->device_token)
+        ->postJson(route('kiosk.chat'), ['message' => 'Menu?', 'history' => $history])
+        ->assertOk()
+        ->assertJsonPath('reply', $reply)
+        ->assertJsonCount(6, 'history')
+        ->assertJsonPath('history.5.content', str_repeat('a', 500));
 });

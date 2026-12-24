@@ -287,6 +287,7 @@ Alpine.data('kioskApp', (configId) => ({
     confirmationTimer: null,
 
     // Idle guard
+    chatActive: false,
     idleSeconds: 0,
     idleWarningOpen: false,
     idleTimer: null,
@@ -313,7 +314,10 @@ Alpine.data('kioskApp', (configId) => ({
 
         const touchEvents = ['pointerdown', 'keydown', 'touchstart', 'scroll'];
         this._resetIdle = () => {
-            if (this.screen !== 'welcome' && !this.idleWarningOpen) {
+            if (
+                (this.screen !== 'welcome' || this.chatActive) &&
+                !this.idleWarningOpen
+            ) {
                 this.idleSeconds = 0;
             }
         };
@@ -323,7 +327,7 @@ Alpine.data('kioskApp', (configId) => ({
 
         this.idleTimer = setInterval(() => {
             if (
-                this.screen === 'welcome' ||
+                (this.screen === 'welcome' && !this.chatActive) ||
                 this.screen === 'confirmation' ||
                 this.paymentMode === 'qris'
             ) {
@@ -397,6 +401,8 @@ Alpine.data('kioskApp', (configId) => ({
     },
 
     resetSession() {
+        window.dispatchEvent(new Event('kiosk-reset'));
+        this.chatActive = false;
         if (this.qrisTimer) clearInterval(this.qrisTimer);
         if (this.qrisPollTimer) clearInterval(this.qrisPollTimer);
         if (this.confirmationTimer) clearInterval(this.confirmationTimer);
@@ -1887,5 +1893,155 @@ Alpine.data('adminSettingsApp', () => ({
         }
     },
 }));
+
+// =========================================================================
+// 8. KIOSK AI CHAT COMPONENT
+// =========================================================================
+function kioskChat() {
+    return {
+        chatOpen: false,
+        messages: [],
+        history: [],
+        inputMessage: '',
+        isTyping: false,
+        showHumanBanner: false,
+        unreadCount: 0,
+        abortController: null,
+
+        resetChat() {
+            this.abortController?.abort();
+            Object.assign(this, kioskChat());
+        },
+
+        toggleChat() {
+            this.chatActive = true;
+            this.chatOpen = !this.chatOpen;
+            if (this.chatOpen) {
+                this.unreadCount = 0;
+                this.$nextTick(() => this.scrollToBottom());
+                if (this.messages.length === 0) {
+                    this.addWelcomeMessage();
+                }
+            }
+        },
+
+        addWelcomeMessage() {
+            this.messages.push({
+                role: 'assistant',
+                content:
+                    'Halo! Saya asisten virtual **Our Coffee**. Tanyakan saja soal menu, bahan, rasa, atau rekomendasi kopi favorit Anda! ☕',
+                timestamp: Date.now(),
+            });
+        },
+
+        formatMessage(text) {
+            return text
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+        },
+
+        formatTime(ts) {
+            const d = new Date(ts);
+            return d.toLocaleTimeString('id-ID', {
+                hour: '2-digit',
+                minute: '2-digit',
+            });
+        },
+
+        scrollToBottom() {
+            this.$nextTick(() => {
+                const el = this.$refs.messagesContainer;
+                if (el) el.scrollTop = el.scrollHeight;
+            });
+        },
+
+        async sendMessage() {
+            const text = this.inputMessage.trim();
+            if (!text || this.isTyping) return;
+
+            this.messages.push({
+                role: 'user',
+                content: text,
+                timestamp: Date.now(),
+            });
+
+            this.inputMessage = '';
+            this.isTyping = true;
+            this.scrollToBottom();
+
+            try {
+                if (this.abortController) this.abortController.abort();
+                this.abortController = new AbortController();
+
+                const response = await fetch('/kiosk/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': window.ocCsrfToken(),
+                        Accept: 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: text,
+                        history: this.history.slice(-6),
+                    }),
+                    signal: this.abortController.signal,
+                });
+
+                const data = await response.json();
+                this.isTyping = false;
+
+                if (data.reply) {
+                    this.messages.push({
+                        role: 'assistant',
+                        content: data.reply,
+                        timestamp: Date.now(),
+                    });
+                    this.history = data.history || [];
+
+                    if (data.needs_human) {
+                        this.showHumanBanner = true;
+                    }
+                } else {
+                    this.messages.push({
+                        role: 'assistant',
+                        content:
+                            'Maaf, asisten sedang sibuk. Silakan coba lagi sebentar atau hubungi staf di kasir.',
+                        timestamp: Date.now(),
+                    });
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+                this.isTyping = false;
+                this.messages.push({
+                    role: 'assistant',
+                    content:
+                        'Terjadi kesalahan koneksi. Silakan coba lagi atau datangi meja kasir.',
+                    timestamp: Date.now(),
+                });
+            }
+
+            this.scrollToBottom();
+
+            if (!this.chatOpen) this.unreadCount++;
+        },
+
+        requestHumanHelp() {
+            this.messages.push({
+                role: 'assistant',
+                content:
+                    'Silakan datangi meja kasir untuk berbicara langsung dengan staf kami. 🙏',
+                timestamp: Date.now(),
+            });
+            this.showHumanBanner = false;
+            this.scrollToBottom();
+        },
+    };
+}
+
+window.kioskChat = kioskChat;
 
 Alpine.start();

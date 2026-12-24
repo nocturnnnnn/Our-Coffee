@@ -18,6 +18,7 @@ use App\Models\ModifierGroup;
 use App\Models\ModifierOption;
 use App\Models\Order;
 use App\Services\AuditLogService;
+use App\Services\GeminiService;
 use App\Services\MenuAvailabilityService;
 use App\Services\OrderService;
 use App\Services\PinAuthorizationService;
@@ -27,6 +28,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+/** @phpstan-import-type MenuContext from GeminiService */
 class KioskController extends Controller
 {
     public function __construct(
@@ -34,6 +36,7 @@ class KioskController extends Controller
         private readonly OrderService $orderService,
         private readonly PinAuthorizationService $pinAuthorizationService,
         private readonly AuditLogService $auditLogService,
+        private readonly GeminiService $geminiService,
     ) {}
 
     public function pair(Request $request, string $token): RedirectResponse
@@ -74,6 +77,26 @@ class KioskController extends Controller
     {
         $device = $this->resolveDevice($request);
 
+        return view('kiosk.index', [
+            'device' => [
+                'id' => $device->id,
+                'name' => $device->name,
+            ],
+            'isLocalDemo' => ! app()->isProduction(),
+            'settings' => [
+                'cafe_name' => AppSetting::getValue('cafe_name', 'Our Coffee') ?? 'Our Coffee',
+                'idle_timeout_seconds' => (int) (AppSetting::getValue('kiosk_idle_timeout_seconds', '60') ?? '60'),
+                'idle_warning_seconds' => (int) (AppSetting::getValue('kiosk_idle_warning_seconds', '50') ?? '50'),
+                'confirmation_reset_seconds' => (int) (AppSetting::getValue('kiosk_confirmation_reset_seconds', '8') ?? '8'),
+                'qris_expiry_seconds' => (int) (AppSetting::getValue('qris_expiry_seconds', '300') ?? '300'),
+            ],
+            'categories' => $this->catalog(),
+        ]);
+    }
+
+    /** @return MenuContext */
+    private function catalog(): array
+    {
         $categories = Category::query()
             ->where('is_active', true)
             ->orderBy('sort_order')
@@ -101,7 +124,7 @@ class KioskController extends Controller
         $availabilityMap = $this->availabilityService->getAvailabilityMap($menuItems);
         $menusByCategory = $menuItems->groupBy('category_id');
 
-        $catalog = $categories
+        return $categories
             ->map(function (Category $category) use ($menusByCategory, $availabilityMap): array {
                 $items = ($menusByCategory->get($category->id) ?? collect())->map(
                     function (MenuItem $item) use ($availabilityMap): array {
@@ -117,13 +140,13 @@ class KioskController extends Controller
                             'name' => $item->name,
                             'description' => $item->description,
                             'price' => $item->price,
-                            'image_url' => $item->image_path !== null ? asset('storage/'.$item->image_path) : asset('images/dummy-coffee.svg'),
+                            'image_url' => $item->imageUrl(),
                             'badge' => $item->badge?->value,
                             'is_available' => $availability['is_available'],
                             'unavailable_reason' => $availability['reason'],
                             'max_servings' => $availability['max_servings'],
                             'modifier_groups' => $item->modifierGroups->map(
-                                fn (ModifierGroup $group): array => [
+                                fn (ModifierGroup $group) => [
                                     'id' => $group->id,
                                     'name' => $group->name,
                                     'selection_type' => $group->selection_type->value,
@@ -131,7 +154,7 @@ class KioskController extends Controller
                                     'min_select' => $group->min_select,
                                     'max_select' => $group->max_select,
                                     'options' => $group->options->map(
-                                        fn (ModifierOption $option): array => [
+                                        fn (ModifierOption $option) => [
                                             'id' => $option->id,
                                             'name' => $option->name,
                                             'price_delta' => $option->price_delta,
@@ -154,22 +177,6 @@ class KioskController extends Controller
             ->filter(fn (array $cat): bool => count($cat['items']) > 0)
             ->values()
             ->all();
-
-        return view('kiosk.index', [
-            'device' => [
-                'id' => $device->id,
-                'name' => $device->name,
-            ],
-            'isLocalDemo' => ! app()->isProduction(),
-            'settings' => [
-                'cafe_name' => AppSetting::getValue('cafe_name', 'Our Coffee') ?? 'Our Coffee',
-                'idle_timeout_seconds' => (int) (AppSetting::getValue('kiosk_idle_timeout_seconds', '60') ?? '60'),
-                'idle_warning_seconds' => (int) (AppSetting::getValue('kiosk_idle_warning_seconds', '50') ?? '50'),
-                'confirmation_reset_seconds' => (int) (AppSetting::getValue('kiosk_confirmation_reset_seconds', '8') ?? '8'),
-                'qris_expiry_seconds' => (int) (AppSetting::getValue('qris_expiry_seconds', '300') ?? '300'),
-            ],
-            'categories' => $catalog,
-        ]);
     }
 
     public function availability(): JsonResponse
@@ -357,6 +364,35 @@ class KioskController extends Controller
 
         return response()->json([
             'redirect' => route('login'),
+        ]);
+    }
+
+    public function chatWithAi(Request $request): JsonResponse
+    {
+        $device = $this->resolveDevice($request);
+
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:500'],
+            'history' => ['nullable', 'array', 'max:10'],
+            'history.*.role' => ['required', 'in:user,assistant'],
+            'history.*.content' => ['required', 'string', 'max:500'],
+        ]);
+
+        $history = $validated['history'] ?? [];
+        $history[] = ['role' => 'user', 'content' => $validated['message']];
+
+        $reply = $this->geminiService->chat($history, $this->catalog());
+
+        $needsHuman = $reply === null ||
+            (str_contains(strtolower($reply), 'hubungi staf') ||
+             str_contains(strtolower($reply), 'serahkan ke') ||
+             str_contains(strtolower($reply), 'barista/kasir') ||
+             str_contains(strtolower($reply), 'datangi meja kasir'));
+
+        return response()->json([
+            'reply' => $reply ?? 'Maaf, asisten sedang sibuk. Silakan coba lagi atau hubungi staf.',
+            'needs_human' => $needsHuman,
+            'history' => $reply ? array_slice([...$history, ['role' => 'assistant', 'content' => mb_substr($reply, 0, 500)]], -6) : ($validated['history'] ?? []),
         ]);
     }
 

@@ -62,6 +62,36 @@ class MenuItem extends Model
         ];
     }
 
+    public function imageUrl(): string
+    {
+        if ($this->image_path) {
+            $path = ltrim($this->image_path, '/');
+
+            return asset(str_starts_with($path, 'images/') || str_starts_with($path, 'storage/')
+                ? $path
+                : 'storage/'.$path);
+        }
+
+        // Seeded products can have different IDs across installations.
+        $photo = match ($this->slug) {
+            'kopi-susu-gula-aren' => 1,
+            'salted-caramel-latte' => 2,
+            'vanilla-oat-cream-latte' => 3,
+            'americano' => 4,
+            'caffe-latte' => 5,
+            'cappuccino' => 6,
+            'uji-matcha-latte' => 7,
+            'signature-dark-chocolate' => 8,
+            'butter-croissant' => 9,
+            'pain-au-chocolat' => 10,
+            default => null,
+        };
+
+        $path = "images/menu/menu-{$photo}.jpg";
+
+        return asset($photo !== null && is_file(public_path($path)) ? $path : 'images/dummy-coffee.svg');
+    }
+
     /**
      * @return BelongsTo<Category, $this>
      */

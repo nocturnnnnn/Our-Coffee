@@ -52,3 +52,17 @@ test('database seeder populates complete core domain data and relationships', fu
     expect(AppSetting::getValue('cafe_name'))->toBe('Our Coffee')
         ->and(AppSetting::getValue('kiosk_idle_timeout_seconds'))->toBe('60');
 });
+
+test('menu photos use seeded slugs and respect uploaded or public images', function () {
+    $item = new MenuItem(['slug' => 'americano']);
+    expect($item->imageUrl())->toBe(asset('images/menu/menu-4.jpg'));
+
+    $item->slug = 'custom';
+    expect($item->imageUrl())->toBe(asset('images/dummy-coffee.svg'));
+
+    $item->image_path = 'menu-items/custom.jpg';
+    expect($item->imageUrl())->toBe(asset('storage/menu-items/custom.jpg'));
+
+    $item->image_path = '/images/menu/menu-1.jpg';
+    expect($item->imageUrl())->toBe(asset('images/menu/menu-1.jpg'));
+});

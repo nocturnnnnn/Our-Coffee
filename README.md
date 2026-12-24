@@ -8,15 +8,15 @@ Aplikasi ini dibangun menggunakan arsitektur modern berbasis **Laravel 13**, **N
 
 ---
 
-## Pembaruan kiosk di salinan lokal
+## Katalog dan asisten kiosk
 
-Fitur berikut sudah diuji di salinan kerja lokal. Commit publik `485f74f` di cabang `main` belum memuat perubahan ini. Jika Anda menggunakan versi tersebut, lewati konfigurasi Gemini.
+Katalog dan pemesanan dapat digunakan tanpa Gemini. Untuk mengaktifkan tanya jawab tentang menu, ikuti panduan konfigurasi di bawah.
 
 - **Katalog.** Sepuluh produk contoh dalam empat kategori memiliki foto ilustratif buatan AI di `public/images/menu/`. Kartu dan detail produk menggunakan bingkai 4:3. Foto yang diunggah untuk produk tetap diutamakan. Penyajian asli dapat berbeda dari ilustrasi.
 - **Pemesanan.** Kategori tampil di atas menu pada layar sempit dan di sebelah kiri pada layar lebar. Nama panggilan dapat diisi sebelum memilih tipe pesanan. Menutup pilihan pembayaran mengembalikan pelanggan ke keranjang.
 - **Asisten virtual.** Ketuk ikon cangkir di kanan bawah untuk bertanya tentang menu, harga, atau pilihan susu. Asisten memakai hingga enam pesan sebelumnya sebagai konteks. Saat sesi direset, percakapan di layar ikut dihapus. Asisten tidak membuat pesanan atau memanggil staf. Untuk memastikan bahan dan alergen, tanyakan langsung kepada staf di kasir.
 
-### Konfigurasi Gemini opsional untuk versi lokal
+### Konfigurasi Gemini opsional
 
 Setelah menyiapkan `.env`, isi `GEMINI_API_KEY` di server. Jika perlu, atur `GEMINI_MODEL` ke model yang tersedia untuk akun Anda. Lihat `config/gemini.php` untuk nilai bawaan. Jalankan `php artisan config:clear` jika konfigurasi masih tersimpan di cache.
 
@@ -43,7 +43,7 @@ Saat digunakan, asisten mengirim pertanyaan, riwayat percakapan terbatas, dan in
 
 ## Tangkapan Layar Antarmuka (Screenshots)
 
-Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, dan tata letak kiosk lokal sudah berubah.
+Tangkapan layar ini berasal dari versi sebelumnya. Foto produk, ikon asisten, dan tata letak kiosk sudah berubah.
 
 ### 1. Backoffice & Manajemen Operasional
 
@@ -312,7 +312,7 @@ Gunakan data contoh hanya pada instalasi demo terpisah. Akun admin, kasir, dan b
 
 Pastikan `phpunit.xml` memakai database pengujian terpisah (`oc_db_testing`). Pengujian dapat menghapus dan membuat ulang tabel. Jangan gunakan database operasional.
 
-Pada pemeriksaan lokal, 75 pengujian Pest lulus dengan 478 asersi. Tes otomatis memakai respons Gemini simulasi. Uji langsung terpisah memeriksa harga Salted Caramel Latte, pertanyaan lanjutan tentang susu, dan penghapusan percakapan setelah sesi berakhir. Hasil ini berlaku untuk salinan lokal.
+Pada pemeriksaan lokal, 75 pengujian Pest lulus dengan 478 asersi. Tes otomatis memakai respons Gemini simulasi. Uji langsung terpisah memeriksa harga Salted Caramel Latte, pertanyaan lanjutan tentang susu, dan penghapusan percakapan setelah sesi berakhir. Hasil uji langsung bergantung pada konfigurasi dan ketersediaan layanan.
 
 ```bash
 # 1. Menjalankan seluruh pengujian backend (Pint PSR-12, PHPStan Level 7, dan Pest)
